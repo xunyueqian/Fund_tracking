@@ -44,10 +44,10 @@ export function ArticleCard({ article, onDelete }: Props) {
         )}
         {article.operation && (
           <div className="text-sm">
-            <span className="font-medium">操作建议：</span>
-            <span className="text-muted-foreground ml-1">
+            <div className="font-medium mb-1">操作建议：</div>
+            <div className="whitespace-pre-wrap text-muted-foreground">
               {article.operation}
-            </span>
+            </div>
           </div>
         )}
       </CardContent>

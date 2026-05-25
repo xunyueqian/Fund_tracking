@@ -48,30 +48,65 @@ export async function POST(req: NextRequest) {
 
   const { url, blogger_id, published_at } = await req.json();
 
-  // 1. Fetch article HTML
+  // 1. Fetch article HTML + collect images with nearby text context
   let rawText = "";
-  const images: string[] = [];
+  const imageTasks: Array<{ url: string; context: string }> = [];
   try {
     const res = await fetch(url, {
-      headers: { "User-Agent": "Mozilla/5.0" },
+      headers: {
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
+      },
     });
     const html = await res.text();
     const $ = cheerio.load(html);
-    rawText = $("#js_content").text() || $("article").text() || $("body").text();
-    $("img").each((_, el) => {
-      const src = $(el).attr("data-src") || $(el).attr("src");
-      if (src) images.push(src);
+
+    const $content = $("#js_content, .rich_media_content");
+    const $root = $content.length ? $content : $("body");
+
+    // Extract full text
+    rawText = $root.text().replace(/\s+/g, " ").trim();
+
+    // Walk children: track last text paragraph as context for next image
+    let lastParagraph = "";
+    const visited = new Set<string>();
+
+    $root.find("*").each((_, el) => {
+      const $el = $(el);
+      const tag = el.tagName?.toLowerCase();
+
+      // Update context when we see text in block elements
+      if (tag === "p" || tag === "section" || tag === "div" || tag === "span" || tag === "h1" || tag === "h2" || tag === "blockquote") {
+        const t = $el.clone().children("img, br").remove().end().text().trim();
+        if (t && t.length > 5) {
+          lastParagraph = t;
+        }
+      }
+
+      // Collect images within this element
+      if (tag === "img") {
+        const src = $el.attr("data-src") || $el.attr("src");
+        if (!src || visited.has(src)) return;
+        const w = parseInt($el.attr("data-w") || $el.attr("width") || "0");
+        const h = parseInt($el.attr("data-h") || $el.attr("height") || "0");
+        if (w && h && (w < 80 || h < 80)) return; // skip icons/emojis
+        visited.add(src);
+        imageTasks.push({ url: src, context: lastParagraph });
+      }
     });
-  } catch {
+
+    console.log(`Article fetch: ${rawText.length} chars, ${imageTasks.length} images with context`);
+  } catch (e) {
+    console.error("Article fetch failed:", e);
     rawText = "";
   }
 
-  // 2. OCR images in parallel (limit to 5)
+  // 2. OCR images in parallel with context
   const ocrResults = await Promise.all(
-    images.slice(0, 5).map(async (imgUrl) => {
+    imageTasks.slice(0, 8).map(async ({ url: imgUrl, context }) => {
       try {
-        return await ocrImage(imgUrl);
-      } catch {
+        return await ocrImage(imgUrl, context || undefined);
+      } catch (e) {
+        console.error("OCR failed for", imgUrl.slice(0, 80), ":", String(e).slice(0, 100));
         return "";
       }
     })
@@ -79,7 +114,7 @@ export async function POST(req: NextRequest) {
   const ocrText = ocrResults.filter(Boolean).join("\n---\n");
 
   // 3. AI analysis
-  const fullText = `${rawText}\n\n图片文字内容：\n${ocrText}`;
+  const fullText = [rawText, ocrText].filter(Boolean).join("\n\n图片文字内容：\n");
   let summary = "";
   let viewpoint = "";
   let operation = "";
@@ -89,7 +124,11 @@ export async function POST(req: NextRequest) {
       summary = analysis.summary ?? "";
       viewpoint = analysis.viewpoint ?? "";
       operation = analysis.operation ?? "";
-    } catch {}
+    } catch (e) {
+      console.error("AI analysis failed:", e);
+    }
+  } else {
+    console.warn("No text content to analyze (both rawText and ocrText are empty)");
   }
 
   // 4. Save to DB

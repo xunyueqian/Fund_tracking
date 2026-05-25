@@ -11,7 +11,6 @@ import {
   SelectContent,
   SelectItem,
   SelectTrigger,
-  SelectValue,
 } from "@/components/ui/select";
 import { Loader2 } from "lucide-react";
 
@@ -60,7 +59,7 @@ export function ArticleInput({ onExtracted }: Props) {
             <Label>基金博主</Label>
             <Select value={bloggerId} onValueChange={(v) => setBloggerId(v ?? "")}>
               <SelectTrigger>
-                <SelectValue placeholder="选择博主" />
+                {bloggerId ? bloggers.find(b => b.id === bloggerId)?.name : "选择博主"}
               </SelectTrigger>
               <SelectContent>
                 {bloggers.map((b) => (

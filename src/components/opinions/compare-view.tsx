@@ -73,7 +73,9 @@ export function CompareView() {
             </CardHeader>
             <CardContent>
               <p className="text-sm whitespace-pre-wrap">
-                {result.common_points || "暂无分析结果"}
+                {typeof result.common_points === "string"
+                  ? result.common_points
+                  : JSON.stringify(result.common_points, null, 2) || "暂无分析结果"}
               </p>
             </CardContent>
           </Card>
@@ -83,7 +85,9 @@ export function CompareView() {
             </CardHeader>
             <CardContent>
               <p className="text-sm whitespace-pre-wrap">
-                {result.divergent_points || "暂无分析结果"}
+                {typeof result.divergent_points === "string"
+                  ? result.divergent_points
+                  : JSON.stringify(result.divergent_points, null, 2) || "暂无分析结果"}
               </p>
             </CardContent>
           </Card>

@@ -12,8 +12,10 @@ export interface Position {
   blogger_id: string;
   fund_code: string;
   fund_name: string;
-  sector: string | null;
+  primary_sector: string | null;
+  sector: string | null; // secondary sector
   amount: number;
+  sort_order: number;
   updated_at: string;
 }
 

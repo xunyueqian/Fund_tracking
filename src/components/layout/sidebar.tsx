@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
-import { BarChart3, Users, Newspaper, PieChart, UserCircle, LogOut, Home } from "lucide-react";
+import { BarChart3, Users, Newspaper, PieChart, UserCircle, LogOut, Home, GitCompare } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
@@ -13,6 +13,7 @@ const navItems = [
   { href: "/bloggers", label: "博主管理", icon: Users },
   { href: "/opinions", label: "观点跟踪", icon: Newspaper },
   { href: "/positions", label: "仓位跟踪", icon: PieChart },
+  { href: "/positions/compare", label: "仓位对比", icon: GitCompare },
   { href: "/profile", label: "个人中心", icon: UserCircle },
 ];
 
@@ -39,7 +40,7 @@ export function Sidebar() {
             href={href}
             className={cn(
               "flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors hover:bg-accent",
-              pathname === href
+              pathname === href || (href !== "/" && pathname.startsWith(href))
                 ? "bg-accent text-accent-foreground font-medium"
                 : "text-muted-foreground"
             )}

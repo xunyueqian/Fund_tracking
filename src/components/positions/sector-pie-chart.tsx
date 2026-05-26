@@ -58,6 +58,9 @@ export function SectorPieChart({ positions }: Props) {
             cx="50%"
             cy="50%"
             outerRadius={100 * zoom}
+            innerRadius={0}
+            startAngle={90}
+            endAngle={-270}
             dataKey="value"
             label={({ name, percent }) =>
               `${name} ${((percent ?? 0) * 100).toFixed(0)}%`

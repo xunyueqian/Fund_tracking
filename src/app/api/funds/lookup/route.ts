@@ -86,33 +86,39 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ error: "请输入6位基金代码" }, { status: 400 });
   }
 
+  let name = "";
+
+  // 1. Try 天天基金 real-time API (works for domestic funds)
   try {
     const res = await fetch(`https://fundgz.1234567.com.cn/js/${code}.js`, {
       headers: { Referer: "https://fund.eastmoney.com/" },
     });
     const text = await res.text();
-
-    const jsonMatch = text.match(/\{[\s\S]*\}/);
-    if (!jsonMatch) {
-      return NextResponse.json({ error: "未找到该基金" }, { status: 404 });
+    const jsonMatch = text.match(/\{[\s\S]+\}/); // + requires at least one key-value pair
+    if (jsonMatch) {
+      const data = JSON.parse(jsonMatch[0]);
+      name = data.name || "";
     }
+  } catch { /* fall through */ }
 
-    const data = JSON.parse(jsonMatch[0]);
-    const name: string = data.name || "";
-
-    if (!name) {
-      return NextResponse.json({ error: "未找到该基金" }, { status: 404 });
-    }
-
-    const { primary, secondary } = guessSectors(name);
-
-    return NextResponse.json({
-      code: data.fundcode,
-      name,
-      primary_sector: primary,
-      sector: secondary,
-    });
-  } catch {
-    return NextResponse.json({ error: "查询失败，请检查网络" }, { status: 500 });
+  // 2. Fallback: EastMoney search API (covers QDII, overseas, index, etc.)
+  if (!name) {
+    try {
+      const res = await fetch(
+        `https://fundsuggest.eastmoney.com/FundSearch/api/FundSearchAPI.ashx?m=1&key=${code}`,
+        { headers: { Referer: "https://fund.eastmoney.com/" } }
+      );
+      const data = await res.json();
+      const match = data?.Datas?.find((d: { CODE: string }) => d.CODE === code);
+      name = match?.NAME || "";
+    } catch { /* fall through */ }
   }
+
+  if (!name) {
+    return NextResponse.json({ error: "未找到该基金" }, { status: 404 });
+  }
+
+  const { primary, secondary } = guessSectors(name);
+
+  return NextResponse.json({ code, name, primary_sector: primary, sector: secondary });
 }

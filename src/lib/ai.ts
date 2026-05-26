@@ -65,8 +65,10 @@ export async function ocrImage(imageUrl: string, context?: string): Promise<stri
     return "";
   }
 
+  const sectionLabel = context?.match(/^\[(.+?)\]/)?.[1] ?? "";
+
   const contextHint = context
-    ? `\n上下文：这张图片出现在讨论「${context.slice(0, 300)}」的文字之后。`
+    ? `\n【重要】这张图片所属的文章段落标题是「${sectionLabel || "未知"}」。段落内容：${context.slice(context.indexOf("]") + 1, 350)}`
     : "";
 
   const result = await callArk([
@@ -80,8 +82,9 @@ export async function ocrImage(imageUrl: string, context?: string): Promise<stri
 
 如果图片是【行情截图、股价走势、ETF涨跌幅列表、收益率排名、K线图、财经新闻截图】等不含投资操作的内容，请只回复：SKIP
 
-如果图片是【实盘操作记录、交易截图、定投计划、持仓调整表格、买卖清单】等包含具体投资操作的内容，请提取所有文字，特别标注：
-- 基金/板块名称
+如果图片是【实盘操作记录、交易截图、定投计划、持仓调整表格、买卖清单】等包含具体投资操作的内容，请提取所有文字。特别注意：
+- 这张图片属于文章段落「${sectionLabel || "未知"}」，请以该段落标题作为板块名称
+- 不要将这张图片的操作归入其他段落
 - 操作类型（买入/卖出/加仓/减仓/定投）
 - 金额或份额（每个数字都要提取）
 - 产品/ETF名称或代码${contextHint}`,
@@ -124,7 +127,13 @@ export async function analyzeArticle(
   • 【板块名称】观点：xxx；操作：买入/卖出/定投/加仓/减仓，产品：完整产品名称，金额：XX元
   如果某操作的产品名或金额未提及，写"产品：未标注"或"金额：未标注"
 
-文章内容：
+【关键规则 - 必须遵守】
+- 每张图片的OCR结果属于哪个板块，必须严格按照图片的「所属段落标题」来归类
+- 不要把电池板块图片里的基金（如鹏华碳中和）错误归到机器人板块
+- 不要把机器人板块图片里的基金错误归到其他板块
+- 如果图片OCR标注了段落标题，请100%信任该标注
+
+文章内容（含段落标题标注）：
 ${text.slice(0, 10000)}`;
 
   const result = await callArk([{ role: "user", content: prompt }], 4000);

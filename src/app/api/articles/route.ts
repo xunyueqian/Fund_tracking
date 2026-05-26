@@ -66,7 +66,9 @@ export async function POST(req: NextRequest) {
     // Extract full text
     rawText = $root.text().replace(/\s+/g, " ").trim();
 
-    // Walk children: track last text paragraph as context for next image
+    // Walk children: track section-level context for each image
+    // Section context = [section heading] + [paragraph text]
+    let sectionHeading = "";
     let lastParagraph = "";
     const visited = new Set<string>();
 
@@ -74,23 +76,40 @@ export async function POST(req: NextRequest) {
       const $el = $(el);
       const tag = el.tagName?.toLowerCase();
 
+      // Detect section headings: bold text, or text ending with "："
+      if (tag === "strong" || tag === "b") {
+        const t = $el.text().trim();
+        if (t && (t.includes("：") || t.includes(":") || t.length < 20)) {
+          sectionHeading = t;
+        }
+      }
+
       // Update context when we see text in block elements
       if (tag === "p" || tag === "section" || tag === "div" || tag === "span" || tag === "h1" || tag === "h2" || tag === "blockquote") {
         const t = $el.clone().children("img, br").remove().end().text().trim();
         if (t && t.length > 5) {
+          // Check if this paragraph starts a new section (e.g., "机器人：...")
+          const colonIdx = t.indexOf("：");
+          if (colonIdx > 0 && colonIdx < 15) {
+            sectionHeading = t.slice(0, colonIdx + 1);
+          }
           lastParagraph = t;
         }
       }
 
-      // Collect images within this element
+      // Collect images with combined section context
       if (tag === "img") {
         const src = $el.attr("data-src") || $el.attr("src");
         if (!src || visited.has(src)) return;
         const w = parseInt($el.attr("data-w") || $el.attr("width") || "0");
         const h = parseInt($el.attr("data-h") || $el.attr("height") || "0");
-        if (w && h && (w < 80 || h < 80)) return; // skip icons/emojis
+        if (w && h && (w < 80 || h < 80)) return;
         visited.add(src);
-        imageTasks.push({ url: src, context: lastParagraph });
+        // Combine section heading + paragraph for richer context
+        const fullContext = sectionHeading
+          ? `[${sectionHeading}] ${lastParagraph}`
+          : lastParagraph;
+        imageTasks.push({ url: src, context: fullContext });
       }
     });
 

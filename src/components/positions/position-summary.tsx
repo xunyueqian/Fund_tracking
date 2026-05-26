@@ -47,8 +47,8 @@ export function PositionSummary({ bloggerId }: Props) {
         ) : data ? (
           <div className="space-y-2">
             <div className="flex gap-4 text-xs text-muted-foreground">
-              <span>持仓{data.total_count}只</span>
-              <span>总金额 ¥{data.total_amount.toLocaleString()}</span>
+              <span>持仓{data.total_count ?? 0}只</span>
+              <span>总金额 ¥{(data.total_amount ?? 0).toLocaleString()}</span>
             </div>
             <p className="text-sm text-muted-foreground leading-relaxed">{data.summary}</p>
           </div>

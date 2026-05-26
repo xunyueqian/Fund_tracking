@@ -20,7 +20,11 @@ export async function GET(req: NextRequest) {
     .eq("blogger_id", bloggerId);
 
   if (!positions || positions.length === 0) {
-    return NextResponse.json({ summary: "暂无持仓数据" });
+    return NextResponse.json({
+      summary: "暂无持仓数据",
+      total_amount: 0,
+      total_count: 0,
+    });
   }
 
   // Calculate stats

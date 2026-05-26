@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { PieChart, Pie, Cell, Tooltip, Legend, ResponsiveContainer } from "recharts";
+import { PieChart, Pie, Cell, Tooltip, ResponsiveContainer } from "recharts";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Maximize2, ZoomIn, ZoomOut } from "lucide-react";
@@ -74,7 +74,6 @@ export function SectorPieChart({ positions }: Props) {
               return fundList ? [`¥${Number(value).toLocaleString()}`, fundList] : `¥${Number(value).toLocaleString()}`;
             }}
           />
-          <Legend />
         </PieChart>
       </ResponsiveContainer>
     </>

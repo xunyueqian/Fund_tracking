@@ -40,7 +40,7 @@ export function Sidebar() {
             href={href}
             className={cn(
               "flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors hover:bg-accent",
-              pathname === href || (href !== "/" && pathname.startsWith(href))
+              pathname === href
                 ? "bg-accent text-accent-foreground font-medium"
                 : "text-muted-foreground"
             )}

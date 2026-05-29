@@ -1,0 +1,4 @@
+[     132ms] [LOG] Checkout the repo: https://github.com/haishanh/yacd @ http://127.0.0.1:8080/assets/index.171f553a.js:129
+[     133ms] [LOG] Version: 0.3.8 @ http://127.0.0.1:8080/assets/index.171f553a.js:129
+[     792ms] [LOG] This web app is being served cache-first by a service worker @ http://127.0.0.1:8080/assets/index.171f553a.js:129
+[     795ms] [LOG] New content is available and will be used when all tabs for this page are closed. See https://cra.link/PWA. @ http://127.0.0.1:8080/assets/index.171f553a.js:129

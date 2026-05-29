@@ -1,0 +1,51 @@
+- generic [ref=e1]:
+  - generic [ref=e2]:
+    - generic [ref=e4]:
+      - link "概览" [ref=e5] [cursor=pointer]:
+        - /url: "#/"
+        - img [ref=e6]
+        - generic [ref=e9]: 概览
+      - link "代理" [ref=e10] [cursor=pointer]:
+        - /url: "#/proxies"
+        - img [ref=e11]
+        - generic [ref=e14]: 代理
+      - link "规则" [ref=e15] [cursor=pointer]:
+        - /url: "#/rules"
+        - img [ref=e16]
+        - generic [ref=e26]: 规则
+      - link "连接" [ref=e27] [cursor=pointer]:
+        - /url: "#/connections"
+        - img [ref=e28]
+        - generic [ref=e33]: 连接
+      - link "配置" [ref=e34] [cursor=pointer]:
+        - /url: "#/configs"
+        - img [ref=e35]
+        - generic [ref=e38]: 配置
+      - link "日志" [ref=e39] [cursor=pointer]:
+        - /url: "#/logs"
+        - img [ref=e40]
+        - generic [ref=e48]: 日志
+    - generic [ref=e49]:
+      - button [ref=e50] [cursor=pointer]:
+        - img [ref=e51]
+      - link [ref=e53] [cursor=pointer]:
+        - /url: "#/about"
+        - img [ref=e54]
+  - generic [ref=e57]:
+    - heading "概览" [level=1] [ref=e59]
+    - generic [ref=e62]:
+      - generic [ref=e63]:
+        - generic [ref=e64]: 上传
+        - generic [ref=e65]: 0 B/s
+      - generic [ref=e66]:
+        - generic [ref=e67]: 下载
+        - generic [ref=e68]: 0 B/s
+      - generic [ref=e69]:
+        - generic [ref=e70]: 上传总量
+        - generic [ref=e71]: 0 B
+      - generic [ref=e72]:
+        - generic [ref=e73]: 下载总量
+        - generic [ref=e74]: 0 B
+      - generic [ref=e75]:
+        - generic [ref=e76]: 活动连接
+        - generic [ref=e77]: "0"

@@ -50,18 +50,23 @@ export async function GET(req: NextRequest) {
   const date = req.nextUrl.searchParams.get("date");
   const bloggerIds = req.nextUrl.searchParams.get("blogger_ids")?.split(",") ?? [];
 
-  if (!date || bloggerIds.length < 2) {
+  if (bloggerIds.length < 2) {
     return NextResponse.json(
-      { error: "Need date and at least 2 blogger_ids" },
+      { error: "Need at least 2 blogger_ids" },
       { status: 400 }
     );
   }
 
-  const { data: articles } = await supabase
+  let query = supabase
     .from("articles")
     .select("*, blogger:blogger_id(name)")
-    .eq("published_at", date)
-    .in("blogger_id", bloggerIds);
+    .in("blogger_id", bloggerIds)
+    .order("published_at", { ascending: false })
+    .limit(20);
+
+  if (date) query = query.eq("published_at", date);
+
+  const { data: articles } = await query;
 
   if (!articles || articles.length < 2) {
     return NextResponse.json({

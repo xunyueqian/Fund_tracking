@@ -1,0 +1,38 @@
+- generic [active] [ref=e1]:
+  - generic [ref=e2]:
+    - complementary [ref=e3]:
+      - generic [ref=e4]:
+        - img [ref=e5]
+        - generic [ref=e7]: 基金博主跟踪
+      - navigation [ref=e8]:
+        - link "首页" [ref=e9] [cursor=pointer]:
+          - /url: /
+          - img [ref=e10]
+          - text: 首页
+        - link "博主管理" [ref=e13] [cursor=pointer]:
+          - /url: /bloggers
+          - img [ref=e14]
+          - text: 博主管理
+        - link "观点跟踪" [ref=e19] [cursor=pointer]:
+          - /url: /opinions
+          - img [ref=e20]
+          - text: 观点跟踪
+        - link "仓位跟踪" [ref=e23] [cursor=pointer]:
+          - /url: /positions
+          - img [ref=e24]
+          - text: 仓位跟踪
+        - link "仓位对比" [ref=e27] [cursor=pointer]:
+          - /url: /positions/compare
+          - img [ref=e28]
+          - text: 仓位对比
+        - link "个人中心" [ref=e33] [cursor=pointer]:
+          - /url: /profile
+          - img [ref=e34]
+          - text: 个人中心
+      - button "退出登录" [ref=e39]:
+        - img
+        - text: 退出登录
+    - main [ref=e40]
+  - button "Open Next.js Dev Tools" [ref=e46] [cursor=pointer]:
+    - img [ref=e47]
+  - alert [ref=e50]
